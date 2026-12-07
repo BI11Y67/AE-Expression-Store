@@ -11,22 +11,30 @@ class AEExpressionStore {
     this.copyButtonManager = null;
     this.galleryExpressions = [];
     this.liveExpressions = [];
+    this.expressions = [];
   }
   
   async init() {
     try {
       this.setupEventListeners();
       this.setupViewToggle();
-      await this.loadExpressions();
+      this.initializeGalleryExpressions();
+      this.loadExpressions();
       this.setupSearch();
       this.setupCategoryFiltering();
-      this.setupCopyButtons();
       
       console.log('AE Expression Store initialized successfully');
     } catch (error) {
       console.error('Failed to initialize AE Expression Store:', error);
       this.renderErrorState();
     }
+  }
+
+  initializeGalleryExpressions() {
+    this.galleryExpressions = this.getGalleryExpressions();
+    this.expressions = this.galleryExpressions;
+    this.renderCurrentView();
+    this.updateLibraryStats(this.getVisibleCount(), this.expressions.length);
   }
   
   setupEventListeners() {
@@ -67,11 +75,15 @@ class AEExpressionStore {
   }
 
   renderCurrentView() {
-    const isLiveView = this.activeView === 'live';
-    const source = isLiveView ? this.liveExpressions : this.galleryExpressions;
-    const expressions = isLiveView
-      ? (source && source.length > 0 ? source : [])
-      : (source && source.length > 0 ? source : this.getFallbackExpressions());
+    const isCombinedView = this.activeView === 'all';
+    let expressions;
+
+    if (isCombinedView) {
+      expressions = this.getCombinedExpressions();
+    } else {
+      const source = this.galleryExpressions;
+      expressions = source && source.length > 0 ? source : this.getFallbackExpressions();
+    }
 
     this.expressions = expressions;
     this.renderExpressions(expressions);
@@ -81,17 +93,17 @@ class AEExpressionStore {
     try {
       const expressions = await api.getExpressions();
       this.liveExpressions = Array.isArray(expressions) ? expressions : [];
-      this.galleryExpressions = this.getGalleryExpressions();
-      this.expressions = this.activeView === 'live' ? this.liveExpressions : this.galleryExpressions;
-      this.renderCurrentView();
-      this.updateLibraryStats(this.getVisibleCount(), this.expressions?.length || 0);
+      if (this.activeView === 'all') {
+        this.renderCurrentView();
+      }
+      this.updateActiveStats();
     } catch (error) {
       console.warn('Failed to load expressions:', error);
       this.liveExpressions = [];
-      this.galleryExpressions = this.getGalleryExpressions();
-      this.expressions = this.activeView === 'live' ? this.liveExpressions : this.galleryExpressions;
-      this.renderCurrentView();
-      this.updateLibraryStats(this.getVisibleCount(), this.expressions?.length || 0);
+      if (this.activeView === 'all') {
+        this.renderCurrentView();
+      }
+      this.updateActiveStats();
     }
   }
   
@@ -105,6 +117,34 @@ class AEExpressionStore {
       featured: index === 0,
       tags: this.buildTags(expr)
     }));
+  }
+
+  getCombinedExpressions() {
+    const curated = Array.isArray(this.galleryExpressions) ? this.galleryExpressions : [];
+    const live = Array.isArray(this.liveExpressions) ? this.liveExpressions : [];
+
+    if (live.length === 0) {
+      return curated;
+    }
+
+    const merged = [...curated];
+    const seen = new Set(curated.map(expr => (expr.id || expr.name || '').toLowerCase()));
+
+    live.forEach((expr) => {
+      const normalized = {
+        ...expr,
+        tags: this.buildTags(expr),
+        featured: false
+      };
+
+      const key = (normalized.id || normalized.name || '').toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        merged.push(normalized);
+      }
+    });
+
+    return merged;
   }
 
   buildTags(expr) {
@@ -508,8 +548,8 @@ class AEExpressionStore {
     container.innerHTML = '';
     
     if (!expressions || expressions.length === 0) {
-      const emptyMessage = this.activeView === 'live'
-        ? 'No live-fetched expressions are available right now.'
+      const emptyMessage = this.activeView === 'all'
+        ? 'No additional online expressions are available right now, so only curated expressions are shown.'
         : 'No expressions found. Check back soon!';
 
       container.innerHTML = `<p class="library-hint">${emptyMessage}</p>`;
@@ -522,7 +562,7 @@ class AEExpressionStore {
       container.appendChild(card);
     });
 
-    this.updateLibraryStats(expressions.length, expressions.length);
+    this.updateActiveStats();
   }
   
   createExpressionCard(expr) {
@@ -550,6 +590,10 @@ class AEExpressionStore {
     description.className = 'card-desc';
     description.textContent = expr.description || '';
 
+    const usage = document.createElement('p');
+    usage.className = 'usage-label';
+    usage.textContent = expr.usage || '';
+
     const previewWrap = document.createElement('div');
     previewWrap.className = 'expression-preview-wrap';
     const previewImage = document.createElement('img');
@@ -574,6 +618,9 @@ class AEExpressionStore {
     card.appendChild(badgebar);
     card.appendChild(title);
     card.appendChild(description);
+    if (expr.usage) {
+      card.appendChild(usage);
+    }
     card.appendChild(previewWrap);
     card.appendChild(codeBlock);
     card.appendChild(copyButton);
@@ -624,25 +671,6 @@ class AEExpressionStore {
       searchInput.addEventListener('input', (e) => {
         this.filterExpressions(e.target.value, this.activeCategory);
       });
-    }
-  }
-  
-  setupCopyButtons() {
-    // Initialize copy buttons after DOM is ready
-    const initCopyButtons = () => {
-      const copyButtons = document.querySelectorAll('.copy-btn');
-      copyButtons.forEach(button => {
-        button.addEventListener('click', (e) => {
-          this.copyCode(e);
-        });
-      });
-    };
-    
-    // Initialize immediately if DOM is ready
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
-      initCopyButtons();
-    } else {
-      document.addEventListener('DOMContentLoaded', initCopyButtons);
     }
   }
   
@@ -724,6 +752,12 @@ class AEExpressionStore {
     });
 
     this.updateLibraryStats(visibleCount, this.expressions?.length || 0);
+  }
+
+  updateActiveStats() {
+    const searchInput = document.getElementById('search-input');
+    const query = searchInput ? searchInput.value : '';
+    this.filterExpressions(query, this.activeCategory);
   }
 
   getVisibleCount() {

@@ -24,7 +24,10 @@
 
     <header class="site-nav" id="top">
         <div class="nav-inner">
-            <a class="nav-brand" href="#top">🎬 AE Expression Store</a>
+            <a class="nav-brand" href="#top" aria-label="AE Expression Store home">
+                <span class="nav-brand__mark" aria-hidden="true">Ae</span>
+                <span class="nav-brand__text">AE Expression Store</span>
+            </a>
             <div class="nav-center">
                 <input type="search" id="search-input" class="search-input" placeholder="Search expressions…" aria-label="Search expressions" autocomplete="off" />
             </div>
@@ -65,8 +68,8 @@
                         <div class="library-controls__top">
                             <p class="library-hint">Use the search in the header and menu categories to narrow the list.</p>
                             <div class="view-switch" role="tablist" aria-label="Expression view mode">
-                                <button type="button" class="view-switch__btn view-switch__btn--active" data-view="gallery" aria-pressed="true">Gallery</button>
-                                <button type="button" class="view-switch__btn" data-view="live" aria-pressed="false">Live fetched</button>
+                                <button type="button" class="view-switch__btn view-switch__btn--active" data-view="gallery" aria-pressed="true">Curated</button>
+                                <button type="button" class="view-switch__btn" data-view="all" aria-pressed="false">All expressions</button>
                             </div>
                         </div>
                     </div>
@@ -83,118 +86,24 @@
                         </div>
                     </div>
                     <div class="container library-grid" id="library-grid">
-                        <p class="library-summary" id="library-summary">Loading expressions…</p>
-                        
-                        <div class="card card--featured" data-expression-id="maintain-shapes-stroke-width">
-                            <div class="card-badges"><span class="card-badge card-badge--popular">Popular</span></div>
-                            <h3>Maintain Shape's Stroke Width</h3>
-                            <p class="card-desc">Keeps the stroke width of a shape layer consistent even when you Scale the shape layer itself from the Transform property.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Maintain%20Shape's%20Stroke%20Width.gif" alt="Preview animation for Maintain Shape's Stroke Width" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>value / length(toComp([0,0]), toComp([0.7071,0.7071])) || 0.001;</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="wiggle-bounce">
-                            <div class="card-badges"><span class="card-badge card-badge--new">New</span></div>
-                            <h3>Wiggle Bounce</h3>
-                            <p class="card-desc">Add subtle motion with a decaying wiggle that feels natural on position and rotation.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Wiggle%20Bounce.gif" alt="Preview animation for Wiggle Bounce" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>freq = 3;
-amp = 40;
-decay = 3;
-value + wiggle(freq, amp) * Math.exp(-decay * time);</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="text-typewriter">
-                            <div class="card-badges"><span class="card-badge card-badge--discussed">Discussed</span></div>
-                            <h3>Typewriter Reveal</h3>
-                            <p class="card-desc">Animate your source text one character at a time for a classic typewriter effect.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Text%20Typewriter.gif" alt="Preview animation for Typewriter Reveal" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>txt = value.toString();
-letters = Math.floor(time * 12);
-if (letters > txt.length) letters = txt.length;
-msg = txt.substr(0, letters);
-msg;</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="loop-out">
-                            <div class="card-badges"><span class="card-badge card-badge--recommended">Recommended</span></div>
-                            <h3>Loop Out</h3>
-                            <p class="card-desc">Loops the animation back and forth for smooth cycling effects.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Loop%20Out.gif" alt="Preview animation for Loop Out" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>loopOut(type = "pingpong", numKeyframes = 1)</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="wiggle-rotation">
-                            <div class="card-badges"><span class="card-badge card-badge--new">New</span></div>
-                            <h3>Wiggle Rotation</h3>
-                            <p class="card-desc">Adds rotation wiggle to any layer for organic movement.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Wiggle%20Rotation.gif" alt="Preview animation for Wiggle Rotation" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>wiggle(3, 15);</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="ease-in-out">
-                            <div class="card-badges"><span class="card-badge card-badge--popular">Popular</span></div>
-                            <h3>Ease In Out</h3>
-                            <p class="card-desc">Creates smooth easing for animations with custom control.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Ease%20In%20Out.gif" alt="Preview animation for Ease In Out" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>easeInOut(time, 0, 1, 0.5, 0.5);</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="scale-bounce">
-                            <div class="card-badges"><span class="card-badge card-badge--recommended">Recommended</span></div>
-                            <h3>Scale Bounce</h3>
-                            <p class="card-desc">Adds a bouncing scale effect to layers for playful animations.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Scale%20Bounce.gif" alt="Preview animation for Scale Bounce" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>scale + wiggle(2, 0.2) * 1.1;</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="opacity-fade">
-                            <div class="card-badges"><span class="card-badge card-badge--discussed">Discussed</span></div>
-                            <h3>Opacity Fade</h3>
-                            <p class="card-desc">Creates smooth opacity transitions with customizable timing.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Opacity%20Fade.gif" alt="Preview animation for Opacity Fade" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>linear(time, 0, 1, 0, 1);</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
-                        
-                        <div class="card" data-expression-id="position-jiggle">
-                            <div class="card-badges"><span class="card-badge card-badge--new">New</span></div>
-                            <h3>Position Jiggle</h3>
-                            <p class="card-desc">Adds subtle position jiggling to layers for dynamic movement.</p>
-                            <div class="expression-preview-wrap">
-                                <img src="https://cmqdmcxpdactcbvltqwz.supabase.co/storage/v1/object/public/gifs/Position%20Jiggle.gif" alt="Preview animation for Position Jiggle" class="expression-preview" loading="lazy">
-                            </div>
-                            <pre class="card-code"><code>position + [wiggle(2, 10), wiggle(2, 10), 0];</code></pre>
-                            <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-                        </div>
+                        <p class="library-summary" id="library-summary">Initializing expression library…</p>
                     </div>
                 </div>
             </main>
         </div>
     </section>
+
+    <footer class="site-footer" aria-label="Footer">
+        <div class="container-narrow">
+            <div class="footer-bottom">
+                <p>Built for After Effects users who want fast copy-paste expressions.</p>
+                <div class="footer-links">
+                    <a href="#top">Back to top</a>
+                    <a href="https://x.com/socrazymedia" target="_blank" rel="noreferrer">Follow updates</a>
+                </div>
+            </div>
+        </div>
+    </footer>
 
     <!-- Modular JavaScript -->
     <script type="module" src="js/app.js"></script>

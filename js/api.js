@@ -6,6 +6,7 @@ const FALLBACK_EXPRESSIONS = [
     id: 'maintain-shapes-stroke-width',
     name: 'Maintain Shape\'s Stroke Width',
     description: 'Keeps the stroke width of a shape layer consistent even when you scale the layer itself.',
+    usage: 'Shape Layer > Contents > Rectangle > Stroke > Stroke Width',
     tags: 'animation, utility',
     preview_url: './NEW%20GIFS_aees.socrazymedia.com/Maintain%20Shape\'s%20Stroke%20Width.gif',
     code: 'value / length(toComp([0,0]), toComp([0.7071,0.7071])) || 0.001;',
